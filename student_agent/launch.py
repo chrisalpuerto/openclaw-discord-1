@@ -39,8 +39,7 @@ def validate_environment():
         'TOPIC_DISCUSSION_ID',
         'GENERAL_ID',
         'STUDENT_DISCORD_TOKEN',
-        'OLLAMA_HOST',
-        'OLLAMA_MODEL',
+        'OPENROUTER_API_KEY',
     ]
     
     missing = []
@@ -68,38 +67,24 @@ def test_discord_token():
         return False
 
 
-def test_ollama_connection():
-    """Test Ollama server connectivity"""
+def test_openrouter_connection():
+    """Test OpenRouter API key validity"""
     try:
         import requests
-        
-        ollama_host = os.getenv('OLLAMA_HOST', 'http://chucks-mac-studio:11434')
-        ollama_model = os.getenv('OLLAMA_MODEL', 'qwen3-14b-edu-clean')
-        
-        response = requests.get(f"{ollama_host}/api/tags", timeout=5)
-        
+        api_key = os.getenv('OPENROUTER_API_KEY', '')
+        response = requests.get(
+            "https://openrouter.ai/api/v1/auth/key",
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=5
+        )
         if response.status_code == 200:
-            models = response.json().get('models', [])
-            model_names = [m.get('name') for m in models]
-            
-            if any(ollama_model in name for name in model_names):
-                logger.info(f"✓ Ollama connected ({ollama_host})")
-                logger.info(f"✓ Model '{ollama_model}' available")
-                return True
-            else:
-                logger.warning(f"Model '{ollama_model}' not found on Ollama server")
-                logger.warning(f"Available models: {', '.join(model_names)}")
-                return False
+            logger.info("✓ OpenRouter API key valid")
+            return True
         else:
-            logger.error(f"Ollama server error: {response.status_code}")
+            logger.error(f"OpenRouter API key invalid (status {response.status_code})")
             return False
-    
-    except requests.exceptions.ConnectionError:
-        logger.error(f"Cannot connect to Ollama at {os.getenv('OLLAMA_HOST')}")
-        logger.error("Make sure Ollama is running (ollama serve)")
-        return False
     except Exception as e:
-        logger.error(f"Error testing Ollama: {e}")
+        logger.error(f"Error testing OpenRouter: {e}")
         return False
 
 
@@ -134,8 +119,8 @@ def main():
         logger.error("Discord.py validation failed")
         sys.exit(1)
     
-    if not test_ollama_connection():
-        logger.warning("Ollama connection test failed (non-fatal)")
+    if not test_openrouter_connection():
+        logger.warning("OpenRouter connection test failed (non-fatal)")
     
     if args.validate_only:
         logger.info("✓ All validations passed")

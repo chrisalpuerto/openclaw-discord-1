@@ -44,8 +44,8 @@ class Config:
     TOKEN = os.getenv('STUDENT_DISCORD_TOKEN')
     
     # LLM Configuration
-    OLLAMA_HOST = os.getenv('OLLAMA_HOST', 'http://chucks-mac-studio:11434')
-    OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen3-14b-edu-clean')
+    OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '')
+    OPENROUTER_MODEL = os.getenv('OPENROUTER_MODEL', 'google/gemma-3-27b-it:free')
     
     # Agent identity
     AGENT_NAME = "Student Agent"
@@ -370,7 +370,7 @@ class StudentAgent(commands.Cog):
         self.state = StateManager()
         
         logger.info(f"Initialized {Config.AGENT_NAME}")
-        logger.info(f"LLM: {Config.OLLAMA_MODEL} ({Config.OLLAMA_HOST})")
+        logger.info(f"LLM: {Config.OPENROUTER_MODEL} (OpenRouter)")
         logger.info(f"Monitoring #announcements (ID: {Config.ANNOUNCEMENTS_ID})")
         logger.info(f"Discussion channel: #topic-discussion (ID: {Config.TOPIC_DISCUSSION_ID})")
     
@@ -574,34 +574,27 @@ Generate a single substantive discussion post (2-3 paragraphs) that targets thes
         return prompt
     
     async def _call_ollama(self, prompt: str) -> Optional[str]:
-        """Call Ollama LLM for response generation"""
-        
+        """Call OpenRouter API for response generation"""
         try:
             import requests
-            
-            url = f"{Config.OLLAMA_HOST}/api/generate"
+            url = "https://openrouter.ai/api/v1/chat/completions"
             payload = {
-                "model": Config.OLLAMA_MODEL,
-                "prompt": prompt,
-                "stream": False,
+                "model": Config.OPENROUTER_MODEL,
+                "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.7,
                 "top_p": 0.9,
             }
-            
-            response = requests.post(url, json=payload, timeout=30)
-            
+            response = requests.post(url, json=payload, timeout=30, headers={
+                "Authorization": f"Bearer {Config.OPENROUTER_API_KEY}",
+                "Content-Type": "application/json",
+            })
             if response.status_code == 200:
-                result = response.json()
-                return result.get("response", "").strip()
+                return response.json()["choices"][0]["message"]["content"].strip()
             else:
-                logger.error(f"Ollama API error: {response.status_code}")
+                logger.error(f"OpenRouter API error: {response.status_code}")
                 return None
-        
-        except ImportError:
-            logger.error("requests library not installed")
-            return None
         except Exception as e:
-            logger.error(f"Error calling Ollama: {e}")
+            logger.error(f"Error calling OpenRouter: {e}")
             return None
     
     # ========================================================================
