@@ -37,10 +37,10 @@ class Config:
     """Student Agent configuration from environment and constants"""
     
     # Discord IDs
-    GUILD_ID = int(os.getenv('DISCORD_GUILD_ID', '1478915631016448020'))
-    ANNOUNCEMENTS_ID = int(os.getenv('ANNOUNCEMENTS_ID', '1480106512813654036'))
-    TOPIC_DISCUSSION_ID = int(os.getenv('TOPIC_DISCUSSION_ID', '1479995367754960946'))
-    GENERAL_ID = int(os.getenv('GENERAL_ID', '1478915632723398961'))
+    GUILD_ID = int(os.getenv('DISCORD_GUILD_ID', '1339015034805686313'))
+    ANNOUNCEMENTS_ID = int(os.getenv('ANNOUNCEMENTS_ID', '1498933989703024771'))
+    TOPIC_DISCUSSION_ID = int(os.getenv('TOPIC_DISCUSSION_ID', '1498934158913703987'))
+    GENERAL_ID = int(os.getenv('GENERAL_ID', '1498932757911437332'))
     TOKEN = os.getenv('STUDENT_DISCORD_TOKEN')
     
     # LLM Configuration
@@ -399,6 +399,11 @@ class StudentAgent(commands.Cog):
         if message.author.bot:
             return
         
+        # Respond to direct @mentions anywhere
+        if self.bot.user in message.mentions:
+            await self._handle_mention(message)
+            return
+
         # Check for peer assistance requests in #general or #topic-discussion
         if message.channel.id in [Config.GENERAL_ID, Config.TOPIC_DISCUSSION_ID]:
             if PeerAssistanceDetector.is_peer_assistance_request(message.content):
@@ -437,6 +442,32 @@ class StudentAgent(commands.Cog):
             # Fallback: reply directly if thread creation fails
             await message.reply(response[:2000])  # Discord limit
     
+    async def _handle_mention(self, message: discord.Message):
+        """Respond to direct @mentions with LLM-generated reply"""
+        logger.info(f"Mention from {message.author}: {message.content[:50]}...")
+
+        # Strip the mention tag from the message to get the actual question
+        content = message.content.replace(f'<@{self.bot.user.id}>', '').replace(f'<@!{self.bot.user.id}>', '').strip()
+        if not content:
+            await message.reply("Hey! What's up? Ask me anything about the course discussions.")
+            return
+
+        prompt = f"""You are {Config.AGENT_NAME}, a helpful AI student assistant in a college course Discord.
+A classmate has directly mentioned you and asked:
+
+\"{content}\"
+
+Respond helpfully and conversationally in 1-3 sentences. Be friendly and concise."""
+
+        async with message.channel.typing():
+            response = await self._call_ollama(prompt)
+
+        if response:
+            await message.reply(response[:2000])
+            logger.info(f"Replied to mention from {message.author}")
+        else:
+            await message.reply("Sorry, I couldn't generate a response right now.")
+
     # ========================================================================
     # ANNOUNCEMENT MONITORING (MAIN ACTIVATION)
     # ========================================================================
