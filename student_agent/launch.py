@@ -39,19 +39,22 @@ def validate_environment():
         'TOPIC_DISCUSSION_ID',
         'GENERAL_ID',
         'STUDENT_DISCORD_TOKEN',
-        'OPENROUTER_API_KEY',
     ]
-    
+
     missing = []
     for var in required_vars:
         if not os.getenv(var):
             missing.append(var)
-    
+
     if missing:
         logger.error(f"Missing environment variables: {', '.join(missing)}")
         logger.error(f"Copy .env.example to .env and fill in the values")
         return False
-    
+
+    if not os.getenv('OPENROUTER_API_KEY') and not os.getenv('GEMINI_API_KEY'):
+        logger.error("Missing LLM key: set either OPENROUTER_API_KEY or GEMINI_API_KEY")
+        return False
+
     logger.info("✓ Environment validation passed")
     return True
 
@@ -67,24 +70,51 @@ def test_discord_token():
         return False
 
 
-def test_openrouter_connection():
-    """Test OpenRouter API key validity"""
+def test_gemini_connection():
     try:
         import requests
-        api_key = os.getenv('OPENROUTER_API_KEY', '')
         response = requests.get(
-            "https://openrouter.ai/api/v1/auth/key",
-            headers={"Authorization": f"Bearer {api_key}"},
+            "https://generativelanguage.googleapis.com/v1beta/openai/models",
+            headers={"Authorization": f"Bearer {os.getenv('GEMINI_API_KEY')}"},
             timeout=5
         )
         if response.status_code == 200:
-            logger.info("✓ OpenRouter API key valid")
+            logger.info("✓ Gemini API key valid")
             return True
-        else:
+        logger.error(f"Gemini API key invalid (status {response.status_code})")
+        return False
+    except Exception as e:
+        logger.error(f"Error testing Gemini connection: {e}")
+        return False
+
+def test_llm_connection():
+    """Test whichever LLM API key is configured"""
+    try:
+        import requests
+        if os.getenv('OPENROUTER_API_KEY'):
+            response = requests.get(
+                "https://openrouter.ai/api/v1/auth/key",
+                headers={"Authorization": f"Bearer {os.getenv('OPENROUTER_API_KEY')}"},
+                timeout=5
+            )
+            if response.status_code == 200:
+                logger.info("✓ OpenRouter API key valid")
+                return True
             logger.error(f"OpenRouter API key invalid (status {response.status_code})")
             return False
+        else:
+            response = requests.get(
+                "https://generativelanguage.googleapis.com/v1beta/openai/models",
+                headers={"Authorization": f"Bearer {os.getenv('GEMINI_API_KEY')}"},
+                timeout=5
+            )
+            if response.status_code == 200:
+                logger.info("✓ Gemini API key valid")
+                return True
+            logger.error(f"Gemini API key invalid (status {response.status_code})")
+            return False
     except Exception as e:
-        logger.error(f"Error testing OpenRouter: {e}")
+        logger.error(f"Error testing LLM connection: {e}")
         return False
 
 
@@ -119,8 +149,10 @@ def main():
         logger.error("Discord.py validation failed")
         sys.exit(1)
     
-    if not test_openrouter_connection():
-        logger.warning("OpenRouter connection test failed (non-fatal)")
+    if not test_gemini_connection() and not os.getenv('GEMINI_API_KEY'):
+        logger.warning("Gemini connection test failed (non-fatal)")
+    #if not test_llm_connection():
+    #    logger.warning("LLM connection test failed (non-fatal)")
     
     if args.validate_only:
         logger.info("✓ All validations passed")

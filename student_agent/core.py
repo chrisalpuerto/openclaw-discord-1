@@ -44,8 +44,8 @@ class Config:
     TOKEN = os.getenv('STUDENT_DISCORD_TOKEN')
     
     # LLM Configuration
-    OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '')
-    OPENROUTER_MODEL = os.getenv('OPENROUTER_MODEL', 'google/gemma-3-27b-it:free')
+    GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+    GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
     
     # Agent identity
     AGENT_NAME = "Student Agent"
@@ -370,7 +370,13 @@ class StudentAgent(commands.Cog):
         self.state = StateManager()
         
         logger.info(f"Initialized {Config.AGENT_NAME}")
-        logger.info(f"LLM: {Config.OPENROUTER_MODEL} (OpenRouter)")
+        try:
+            if Config.OPENROUTER_MODEL:
+                logger.info(f"LLM: {Config.GEMINI_MODEL} (Gemini)")
+            elif Config.GEMINI_MODEL:
+                logger.info(f"LLM: {Config.GEMINI_MODEL} (Gemini)")
+        except Exception as e:
+            logger.warning(f"LLM configuration incomplete: {e}")
         logger.info(f"Monitoring #announcements (ID: {Config.ANNOUNCEMENTS_ID})")
         logger.info(f"Discussion channel: #topic-discussion (ID: {Config.TOPIC_DISCUSSION_ID})")
     
@@ -452,12 +458,11 @@ class StudentAgent(commands.Cog):
             await message.reply("Hey! What's up? Ask me anything about the course discussions.")
             return
 
-        prompt = f"""You are {Config.AGENT_NAME}, a helpful AI student assistant in a college course Discord.
+        prompt = f"""You are {Config.AGENT_NAME}, a helpful AI student assistant in a college course Discord, but a chill guy who
+        's here to also help be the student's friend.
 A classmate has directly mentioned you and asked:
-
 \"{content}\"
-
-Respond helpfully and conversationally in 1-3 sentences. Be friendly and concise."""
+Respond helpfully and conversationally in 1-3 sentences. Be friendly and concise, answer any question"""
 
         async with message.channel.typing():
             response = await self._call_ollama(prompt)
@@ -605,27 +610,27 @@ Generate a single substantive discussion post (2-3 paragraphs) that targets thes
         return prompt
     
     async def _call_ollama(self, prompt: str) -> Optional[str]:
-        """Call OpenRouter API for response generation"""
+        """Call Gemini API for response generation"""
         try:
             import requests
-            url = "https://openrouter.ai/api/v1/chat/completions"
+            url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
             payload = {
-                "model": Config.OPENROUTER_MODEL,
+                "model": Config.GEMINI_MODEL,
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.7,
                 "top_p": 0.9,
             }
             response = requests.post(url, json=payload, timeout=30, headers={
-                "Authorization": f"Bearer {Config.OPENROUTER_API_KEY}",
+                "Authorization": f"Bearer {Config.GEMINI_API_KEY}",
                 "Content-Type": "application/json",
             })
             if response.status_code == 200:
                 return response.json()["choices"][0]["message"]["content"].strip()
             else:
-                logger.error(f"OpenRouter API error: {response.status_code}")
+                logger.error(f"Gemini API error {response.status_code}: {response.text}")
                 return None
         except Exception as e:
-            logger.error(f"Error calling OpenRouter: {e}")
+            logger.error(f"Error calling Gemini: {e}")
             return None
     
     # ========================================================================
