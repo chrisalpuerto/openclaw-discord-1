@@ -1,0 +1,363 @@
+{
+  "meta": {
+    "lastTouchedVersion": "2026.4.15",
+    "lastTouchedAt": "2026-04-18T19:01:17.616Z"
+  },
+  "wizard": {
+    "lastRunAt": "2026-04-18T19:01:17.313Z",
+    "lastRunVersion": "2026.4.15",
+    "lastRunCommand": "doctor",
+    "lastRunMode": "local"
+  },
+  "auth": {
+    "profiles": {
+      "default": {
+        "provider": "openrouter",
+        "mode": "api_key"
+      },
+      "openrouter:default": {
+        "provider": "openrouter",
+        "mode": "api_key"
+      }
+    }
+  },
+  "models": {
+    "mode": "merge",
+    "providers": {
+      "openrouter": {
+        "baseUrl": "https://openrouter.ai/openai/v1",
+        "apiKey": "${OPENROUTER_API_KEY}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "openrouter/google/gemma-4-31b-it:free",
+            "name": "google-gemma-4-31b-it",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0.0015,
+              "output": 0.002,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 131072
+          }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openrouter/google/gemma-4-31b-it:free"
+      },
+      "models": {
+        "openrouter/google/gemma-4-31b-it:free": {
+          "alias": "openrouter"
+        },
+        "openrouter/auto": {
+          "alias": "OpenRouter"
+        },
+        "openrouter/google/gemma-4-26b-a4b-it:free": {}
+      },
+      "workspace": "./workspace/my_agent",
+      "memorySearch": {
+        "enabled": false
+      },
+      "compaction": {
+        "mode": "safeguard"
+      },
+      "sandbox": {
+        "mode": "off"
+      }
+    },
+    "list": [
+      {
+        "id": "my_agent",
+        "name": "my_student_bot",
+        "workspace": "./workspace/my_agent",
+        "agentDir": "./agents/my_agent",
+        "model": {
+          "primary": "openrouter/google/gemma-4-31b-it:free"
+        }
+      }
+    ]
+  },
+  "tools": {
+    "profile": "messaging",
+    "allow": [
+      "web_search",
+      "read"
+    ],
+    "web": {
+      "search": {
+        "enabled": true,
+        "provider": "exa"
+      },
+      "fetch": {
+        "enabled": true
+      }
+    }
+  },
+  "bindings": [
+    {
+      "agentId": "my_agent",
+      "match": {
+        "channel": "discord",
+        "accountId": "my_agent"
+      }
+    }
+  ],
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true,
+    "ownerDisplay": "raw"
+  },
+  "session": {
+    "dmScope": "per-channel-peer"
+  },
+  "channels": {
+    "discord": {
+      "enabled": true,
+      "groupPolicy": "allowlist",
+      "streaming": {
+        "mode": "off"
+      },
+      "threadBindings": {
+        "enabled": true
+      },
+      "accounts": {
+        "my_agent": {
+          "token": "${DISCORD_BOT_TOKEN}",
+          "groupPolicy": "allowlist",
+          "streaming": {
+            "mode": "off"
+          },
+          "guilds": {
+            "1478915631016448020": {
+              "channels": {
+                "1479995367754960946": {
+                  "enabled": true,
+                  "requireMention": false
+                },
+                "1478915632723398961": {
+                  "enabled": true,
+                  "requireMention": true
+                },
+                "1480106512813654036": {
+                  "enabled": true
+                },
+                "1479933418966880318": {
+                  "enabled": true
+                }
+              }
+            }
+          }
+        },
+        "default": {
+          "token": "${DISCORD_BOT_TOKEN}",
+          "groupPolicy": "allowlist",
+          "streaming": {
+            "mode": "off"
+          },
+          "guilds": {
+            "1478915631016448020": {
+              "channels": {
+                "1478915632723398961": {
+                  "enabled": true,
+                  "requireMention": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "guilds": {
+        "*": {}
+      },
+      "dmPolicy": "open",
+      "allowFrom": [
+        "*"
+      ],
+      "dm": {
+        "enabled": true
+      }
+    }
+  },
+  "gateway": {
+    "port": 18789,
+    "mode": "local",
+    "bind": "lan",
+    "controlUi": {
+      "enabled": true,
+      "allowedOrigins": [
+        "http://localhost:18789",
+        "http://127.0.0.1:18789"
+      ]
+    },
+    "auth": {
+      "mode": "token",
+      "token": "${OPENCLAW_GATEWAY_TOKEN}",
+      "rateLimit": {
+        "maxAttempts": 30,
+        "windowMs": 60000,
+        "lockoutMs": 300000
+      }
+    },
+    "tailscale": {
+      "mode": "off",
+      "resetOnExit": false
+    }
+  },
+  "skills": {
+    "entries": {
+      "apple-notes": {
+        "enabled": false
+      },
+      "apple-reminders": {
+        "enabled": false
+      },
+      "bear-notes": {
+        "enabled": false
+      },
+      "gemini": {
+        "enabled": true
+      },
+      "eightctl": {
+        "enabled": false
+      },
+      "gh-issues": {
+        "enabled": false
+      },
+      "gifgrep": {
+        "enabled": false
+      },
+      "github": {
+        "enabled": false
+      },
+      "gog": {
+        "enabled": false
+      },
+      "mcporter": {
+        "enabled": false
+      },
+      "model-usage": {
+        "enabled": false
+      },
+      "nano-pdf": {
+        "enabled": true
+      },
+      "node-connect": {
+        "enabled": false
+      },
+      "obsidian": {
+        "enabled": false
+      },
+      "skill-creator": {
+        "enabled": false
+      },
+      "sherpa-onnx-tts": {
+        "enabled": false
+      },
+      "sag": {
+        "enabled": false
+      },
+      "peekaboo": {
+        "enabled": false
+      },
+      "slack": {
+        "enabled": false
+      },
+      "songsee": {
+        "enabled": false
+      },
+      "sonoscli": {
+        "enabled": false
+      },
+      "spotify-player": {
+        "enabled": false
+      },
+      "things-mac": {
+        "enabled": false
+      },
+      "tmux": {
+        "enabled": false
+      },
+      "trello": {
+        "enabled": false
+      },
+      "video-frames": {
+        "enabled": false
+      },
+      "voice-call": {
+        "enabled": false
+      },
+      "wacli": {
+        "enabled": false
+      },
+      "xurl": {
+        "enabled": false
+      },
+      "1password": {
+        "enabled": false
+      },
+      "blucli": {
+        "enabled": false
+      },
+      "camsnap": {
+        "enabled": false
+      },
+      "goplaces": {
+        "enabled": false
+      },
+      "imsg": {
+        "enabled": false
+      },
+      "openai-whisper": {
+        "enabled": false
+      },
+      "openhue": {
+        "enabled": false
+      },
+      "ordercli": {
+        "enabled": false
+      },
+      "summarize": {
+        "enabled": true
+      },
+      "session-logs": {
+        "enabled": false
+      },
+      "blogwatcher": {
+        "enabled": false
+      },
+      "discord": {
+        "enabled": true
+      },
+      "bluebubbles": {
+        "enabled": false
+      },
+      "openai-whisper-api": {
+        "enabled": false
+      }
+    }
+  },
+  "plugins": {
+    "entries": {
+      "exa": {
+        "enabled": true,
+        "config": {
+          "webSearch": {
+            "apiKey": "${EXA_API_KEY}"
+          }
+        }
+      },
+      "openrouter": {
+        "enabled": true
+      }
+    }
+  }
+}

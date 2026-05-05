@@ -45,15 +45,40 @@
             "contextWindow": 131072
           }
         ]
+      },
+      "gemini": {
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "apiKey": "${GEMINI_API_KEY}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gemini/gemini-2.5-flash",
+            "name": "gemini-2.5-flash",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            },
+            "contextWindow": 1048576
+          }
+        ]
       }
     }
   },
   "agents": {
     "defaults": {
       "model": {
-        "primary": "openrouter/google/gemma-4-31b-it:free"
+        "primary": "gemini/gemini-2.5-flash"
       },
       "models": {
+        "gemini/gemini-2.5-flash": {
+          "alias": "gemini"
+        },
         "openrouter/google/gemma-4-31b-it:free": {
           "alias": "openrouter"
         },
@@ -62,7 +87,7 @@
         },
         "openrouter/google/gemma-4-26b-a4b-it:free": {}
       },
-      "workspace": "/home/chuck/projects/ailiteracy-openclaw/workspace",
+      "workspace": "/Users/chrisalpuerto/Desktop/PROJECTS/cpsc481-openclaw/cpsc481-chrisalpuerto-openclaw/workspace",
       "memorySearch": {
         "enabled": false
       },
@@ -77,10 +102,10 @@
       {
         "id": "my_agent",
         "name": "my_student_bot",
-        "workspace": "C:\\Users\\chuck\\Documents\\projects\\openclaw_multiagent\\workspace\\my_agent",
-        "agentDir": "C:\\Users\\chuck\\Documents\\projects\\openclaw_multiagent\\agents\\my_agent",
+        "workspace": "/Users/chrisalpuerto/Desktop/PROJECTS/cpsc481-openclaw/cpsc481-chrisalpuerto-openclaw/workspace/my_agent",
+        "agentDir": "/Users/chrisalpuerto/Desktop/PROJECTS/cpsc481-openclaw/cpsc481-chrisalpuerto-openclaw/agents/my_agent",
         "model": {
-          "primary": "openrouter/google/gemma-4-31b-it:free"
+          "primary": "gemini/gemini-2.5-flash"
         }
       }
     ]
@@ -137,20 +162,20 @@
             "mode": "off"
           },
           "guilds": {
-            "1478915631016448020": {
+            "1339015034805686313": {
               "channels": {
-                "1479995367754960946": {
+                "1498928883242766490": {
                   "enabled": true,
                   "requireMention": false
                 },
-                "1478915632723398961": {
+                "1498932757911437332": {
                   "enabled": true,
                   "requireMention": true
                 },
-                "1480106512813654036": {
+                "1498933989703024771": {
                   "enabled": true
                 },
-                "1479933418966880318": {
+                "1498928838661636207": {
                   "enabled": true
                 }
               }
@@ -164,9 +189,9 @@
             "mode": "off"
           },
           "guilds": {
-            "1478915631016448020": {
+            "1339015034805686313": {
               "channels": {
-                "1478915632723398961": {
+                "1498932757911437332": {
                   "enabled": true,
                   "requireMention": true
                 }
